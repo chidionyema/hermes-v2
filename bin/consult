@@ -21,7 +21,7 @@ question into the issue as a comment and carry on with what you can still do.
 CONFIGURATION. Environment only, none required:
 
   LITELLM_BASE_URL   default https://llm.mumchimp.com/v1
-  LITELLM_API_KEY    else the file ~/.config/prospector/secrets.d/LITELLM_API_KEY
+  PENNYD_API_KEY    else the file ~/.config/prospector/secrets.d/PENNYD_API_KEY
   CONSULT_LANE       default minimax (a row of the router's model list)
   CONSULT_TIMEOUT    seconds, default 120
 """
@@ -40,12 +40,12 @@ UNAVAILABLE = 3
 
 
 def key() -> str:
-    k = os.environ.get("LITELLM_API_KEY", "").strip()
+    k = os.environ.get("PENNYD_API_KEY", "").strip()
     if k:
         return k
     try:
         return (
-            (Path.home() / ".config/prospector/secrets.d/LITELLM_API_KEY")
+            (Path.home() / ".config/prospector/secrets.d/PENNYD_API_KEY")
             .read_text()
             .strip()
         )
@@ -59,7 +59,7 @@ def call(
     """Return (ok, object). Never raises, never blocks past the timeout, never prints the key."""
     k = key()
     if not k:
-        return False, {"error": "no LITELLM_API_KEY in the environment or secrets.d"}
+        return False, {"error": "no PENNYD_API_KEY in the environment or secrets.d"}
     data = json.dumps(payload).encode() if payload is not None else None
     base = BASE if path.startswith("/chat") else BASE.rsplit("/v1", 1)[0]
     req = urllib.request.Request(  # noqa: S310 - https only, base is fixed
